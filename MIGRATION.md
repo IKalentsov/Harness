@@ -86,8 +86,11 @@ are, not a removal list.
    (the file list is in `frontend/templates/README.md`).
 3. `GoogleChrome/modern-web-guidance` — read and declined for now; two ways back are recorded
    in `frontend/skills/SOURCES.json`.
-4. `wizard` (mattpocock) — still excluded (it generates an interactive bash script). Revisit if
-   a project wants it.
+4. **Closed 2026-10-23.** Original question: `wizard` is excluded because it generates an
+   interactive bash script. Upstream graduated it into the published set as a **model-invoked**
+   engineering skill, and the vendored `ask-matt` had already been routing to `/wizard` while the
+   skill was absent — a live inconsistency in this base. It is vendored now; the bash dependency
+   is recorded as a caveat in its `SOURCE.md`, not as a reason to leave the router broken.
 
 ## Skill invocation pass, 2026-09-30
 
@@ -253,3 +256,124 @@ restored from its section afterwards.
 
 If the duplication ever becomes noise, the way back is one line: restore `.dsh/` in `.gitignore`
 and delete the copies from the index. The sections are still the only source of truth.
+
+## Vendored set refreshed to `v1.3.1`, 2026-10-23
+
+Upstream had moved from our pin to two real releases. The pin was `main` @ `c55ee460`
+(2026-09-18), recorded as "1.2.3, but past the tag"; it is now the **release tag `v1.3.1`**,
+commit `24fe0ef7737efae15c87225755e9f6f5965e4888` (2026-10-04). Pinning a tag removes the
+fuzziness the earlier note complained about: version, commit and hashes now describe the same
+tree, and a user who installs the upstream plugin gets what this base has.
+
+### What the set gained and lost
+
+| Change | Skill | What it is |
+|---|---|---|
+| added | `implement-spec` (user-invoked) | implements a whole spec in one run: tickets as a task graph, implementer sub-agents across the ready frontier in their own worktrees, one integration branch, closed out by `code-review` |
+| added | `pr` (model-invoked) | the shape a pull-request body takes: a summary as the smallest visual that makes the change clear, before/after evidence, and a merge-danger call |
+| added | `retro` (user-invoked) | looks back at a session and proposes changes to the **agent's environment**, not the code; a mechanical rule violation is turned into a check instead of prose |
+| added | `wizard` (model-invoked) | generates an interactive bash wizard for the steps only a human can perform; graduated from `in-progress` and made model-invoked |
+| removed | `resolving-merge-conflicts` | upstream deleted it in 1.3.0. Nothing replaces it; the `ask-matt` we now vendor no longer routes to it |
+
+### What changed inside the skills we already had
+
+9 of the 23 that remain differ from the old pin; the other 14 are byte-identical (`code-review`,
+`grill-me`, `grill-with-docs`, `grilling`, `handoff`, `implement`, `prototype`, `research`,
+`teach`, `to-questionnaire`, `to-spec`, `to-tickets`, `wayfinder`, `writing-for-agents`).
+Checked with `git diff` against the previous copies rather than read off the changelog: at this
+tag the difference is one rename and one new route, and nothing else.
+
+| Skill | Substance of the change |
+|---|---|
+| `domain-modeling` | the domain-document convention is renamed: `CONTEXT.md` → `GLOSSARY.md`, `CONTEXT-MAP.md` → `GLOSSARY-MAP.md`, `CONTEXT-FORMAT.md` → `GLOSSARY-FORMAT.md`; the description now triggers on writing a glossary |
+| `ask-matt` | the same rename, plus routes to the new skills: `/implement-spec` next to per-ticket `/implement`, `/retro` closing the loop, `/pr` shaping a pull-request body |
+| `codebase-design` | `DESIGN-IT-TWICE.md` only: the rename in the brief it hands a sub-agent |
+| `diagnosing-bugs`, `improve-codebase-architecture`, `setup-matt-pocock-skills`, `tdd`, `triage`, `wait-what` | the rename only: one line each, or one line plus `domain.md` in `setup-matt-pocock-skills` |
+
+The rename is the one change that reaches past the skill text: a project that already has a
+`CONTEXT.md` has to `git mv` it, because the skills now only look for `GLOSSARY.md`. `DEPLOY.md`
+asks for `GLOSSARY.md`, and `shared/README.md` and `shared/principles/skills.md` say so too.
+
+### Deliberately not taken
+
+| What | Reason |
+|---|---|
+| `docs/` — one human-facing page per skill | restates `SKILL.md`; "one meaning, one place" would break, and a project harness reads skills, not marketing pages |
+| `.agents/` — the source repository's own instructions | its invocation contract and docs style are inputs, not files to copy. The two rules this base needed are restated in `shared/principles/skills.md`, in this base's own words |
+| `.out-of-scope/` — 8 records of rejected ideas | decisions of that repository; useful to read before proposing a change upstream, not part of a harness |
+| `skills/in-progress/` — 7 skills, changing every release | a beta channel upstream publishes on purpose. One of its members, `implement-spec`, graduated and is vendored; the rest are a moving target |
+| `skills/misc/` — 4 skills, frozen and unmaintained upstream | Claude Code hooks, a TypeScript codemod, exercise scaffolding and a pre-commit setup: none is knowledge this base hands to a project |
+| `skills/deprecated/` — empty | a retired skill is deleted upstream, and its changeset names the replacement |
+
+### Verification
+
+- The tag tree holds 159 blobs. The unpacked release was compared file by file against the
+  git-blob SHA-1 of `24fe0ef7`: **158 matched**, and the one that did not unpack is `AGENTS.md`,
+  a symlink to `CLAUDE.md` that Windows cannot create and that is never vendored.
+- Two independent downloads of the tag (codeload through node, twice) are byte-identical over
+  the whole `skills/` tree: 106 files.
+- `shared/skills/verify-set.ps1`: 27 skills in the manifest, 6 categories not installed,
+  **no drift**.
+- `scripts/verify-library.ps1`: **53 skills** checked, 7 `.dsh` copies in step with their
+  sections, no problems. Frontmatter audit: 29 skills in `shared`, 16 user-invoked and 13
+  model-invoked, every `name` equal to its folder, no unquoted colon in a description.
+- `.dsh/skills` was rebuilt. `codebase-design` and `domain-modeling` changed in substance; the
+  `SOURCE.md` of `research` and `writing-for-agents` changed only in the recorded pin;
+  `architecture-drift-check`, `karpathy-guidelines` and `sqlserver-index-verification` are
+  untouched, because they come from other sources or from this base.
+
+### A defect found on the way
+
+The old `ask-matt` already described `/wizard` while `wizard` was not in the base, and routed to
+`/resolving-merge-conflicts`, which upstream had deleted. Both are fixed by the refresh rather
+than by editing a vendored file: this is the argument for keeping the set current.
+
+`shared/README.md` had also drifted from the skills it describes: its pipeline table said a
+missing seam hands off from `diagnosing-bugs` to `improve-codebase-architecture`, while the
+vendored skill had already ended in `Cleanup` only. A document that paraphrases a vendored flow
+goes stale silently; the table now matches `ask-matt`, which stays the single source of truth for
+the flow.
+
+### Tooling
+
+- `scripts/vendor-mattpocock.ps1` is new. It replaces the whole section from an unpacked release,
+  optionally verifying every file against the commit's git tree first, then rewrites all 27
+  `SOURCE.md` files and `SOURCES.json` from what landed on disk, and removes skill folders the
+  release no longer has. Refreshing is now one command per step instead of a hand edit.
+- `scripts/fetch-sources.ps1` gained a `mattpocock` catalog entry and a `-Ref` parameter, so a
+  tag can be fetched the way an official set is.
+- **The transport changed because the environment did.** `curl.exe` now fails inside the sandbox
+  with `schannel: SEC_E_NO_CREDENTIALS`, as do `Invoke-WebRequest` and `System.Net.WebClient`;
+  node's own TLS stack works. The fetcher tries node first and falls back to curl, and
+  `README.md` no longer claims curl works.
+- `verify-set.ps1` reports the pinned release, and its `-CheckUpstream` message now says that
+  `main` moving ahead of the pin is expected rather than a drift.
+
+### What upstream already carries past the release
+
+Not in `v1.3.1`: merged to `main`, unreleased when this refresh was taken. 15 published files in
+12 skills, and unlike the release itself these are substantive:
+
+| Skill | What is waiting on `main` |
+|---|---|
+| `teach` | workspace paths anchored to the workspace root — they were being resolved against the skill folder, so courses were written into the agent's own skills directory; quiz answer position varied |
+| `wayfinder` | no triage labels, no placeholder `#1`-style cross-references, research tickets burnt down by sub-agents instead of opening draft PRs |
+| `code-review` | standards and sub-agent wording |
+| `tdd` | seam trade-offs |
+| `to-tickets`, `implement` | native sub-issues; ticket reference wording |
+| `grilling`, `handoff` | `---` between questions; a temp directory for the hand-off |
+| `ask-matt` | read a skill's `SKILL.md` before asserting or skipping its steps |
+| `diagnosing-bugs` | prove a forced mutation landed before trusting the red |
+| `setup-matt-pocock-skills` | tracker fixes across four of its files |
+| `wizard` | template fixes |
+
+They land in the next release; the next refresh picks them up by moving the tag. Until then the
+manifest's sha256 map, not the version string, is what the copy is checked against.
+
+### Documents updated with the set
+
+`README.md` (layout, 26 → 29 skills, 50 → 53 across sections, 16/13 split, the `Call the Skill
+tool` convention, the network note), `shared/README.md` (counts, pipeline table with
+`implement-spec`/`pr`/`retro`/`wizard`, the invocation invariant in the other direction),
+`DEPLOY.md` (`GLOSSARY.md`, `CODING_STANDARDS.md`), `shared/principles/skills.md` (both
+invocation rules), `AGENTS.md` (the refresh procedure as a boundary). No `SKILL.md` was edited.

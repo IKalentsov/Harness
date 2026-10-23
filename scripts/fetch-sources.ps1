@@ -4,10 +4,13 @@
 #
 #   .\scripts\fetch-sources.ps1 -List
 #   .\scripts\fetch-sources.ps1 -Source dotnet,postgres
+#   .\scripts\fetch-sources.ps1 -Source mattpocock -Ref v1.3.1
 #   .\scripts\fetch-sources.ps1 -Source vercel -UseGit
 #
-# Transport: curl.exe + codeload tarball by default. git clone is available with -UseGit,
-# but inside the DSH sandbox git fails on TLS (schannel: SEC_E_NO_CREDENTIALS) while curl works.
+# Transport: a codeload tarball, downloaded by node when node is present, else by curl.exe.
+# Inside the DSH sandbox every schannel client (curl, Invoke-WebRequest, WebClient) fails with
+# SEC_E_NO_CREDENTIALS, which leaves node's own TLS stack as the working path; git clone fails
+# on the same check and stays behind -UseGit for machines outside the sandbox.
 # Messages are ASCII on purpose: Windows PowerShell 5.1 reads BOM-less .ps1 as ANSI.
 
 [CmdletBinding()]
@@ -16,6 +19,8 @@ param(
     [switch]$List,
     [switch]$Update,
     [switch]$UseGit,
+    # Branch or tag to fetch. A tag pins the vendored set; 'main' follows the head.
+    [string]$Ref = 'main',
     [string]$Vendor = '_vendor'
 )
 
@@ -35,6 +40,7 @@ $repositories = [ordered]@{
     'modern-web'   = 'GoogleChrome/modern-web-guidance'
     'stop-slop'    = 'hardikpandya/stop-slop'
     'agents-bp'    = 'DenisSergeevitch/agents-best-practices'
+    'mattpocock'   = 'mattpocock/skills'
 }
 
 $Source = @($Source | ForEach-Object { $_ -split ',' } | Where-Object { $_ } | ForEach-Object { $_.Trim() } | Select-Object -Unique)
@@ -63,6 +69,7 @@ if (-not (Test-Path -LiteralPath $vendorPath)) {
 
 $curl = (Get-Command curl.exe -ErrorAction SilentlyContinue).Source
 $tar = (Get-Command tar.exe -ErrorAction SilentlyContinue).Source
+$node = (Get-Command node -ErrorAction SilentlyContinue).Source
 
 foreach ($name in $Source) {
     if (-not $repositories.Contains($name)) { continue }
@@ -78,25 +85,36 @@ foreach ($name in $Source) {
     }
 
     if ($UseGit) {
-        Write-Host "clone '$name' <- $repo"
-        git clone --depth 1 "https://github.com/$repo" $dest
+        Write-Host "clone '$name' <- $repo @ $Ref"
+        git clone --depth 1 --branch $Ref "https://github.com/$repo" $dest
         continue
     }
 
-    if (-not $curl) { throw 'curl.exe not found; rerun with -UseGit' }
     if (-not $tar) { throw 'tar.exe not found; rerun with -UseGit' }
+    if (-not $node -and -not $curl) { throw 'neither node nor curl.exe found; rerun with -UseGit' }
 
+    $url = "https://codeload.github.com/$repo/tar.gz/$Ref"
     $archive = Join-Path $env:TEMP "$name.tar.gz"
     $staging = Join-Path $env:TEMP "$name-extract"
     if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $staging | Out-Null
 
-    Write-Host "download '$name' <- https://codeload.github.com/$repo"
-    & $curl -sSL --fail -o $archive "https://codeload.github.com/$repo/tar.gz/refs/heads/main"
-    if ($LASTEXITCODE -ne 0) {
-        Write-Warning "download failed for '$name' (curl exit $LASTEXITCODE)"
-        continue
+    Write-Host "download '$name' <- $url"
+    $downloaded = $false
+    if ($node) {
+        # Forward slashes: the path goes into a JavaScript string literal.
+        $target = $archive -replace '\\', '/'
+        $js = "fetch('$url').then(async r => { if (!r.ok) { process.exit(3); } require('node:fs').writeFileSync('$target', Buffer.from(await r.arrayBuffer())); }).catch(() => process.exit(4))"
+        & $node -e $js
+        $downloaded = ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $archive))
+        if (-not $downloaded) { Write-Host "  node could not download '$name' (exit $LASTEXITCODE), trying curl" }
     }
+    if (-not $downloaded -and $curl) {
+        & $curl -sSL --fail -o $archive $url
+        $downloaded = ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $archive))
+        if (-not $downloaded) { Write-Warning "download failed for '$name' (curl exit $LASTEXITCODE)" }
+    }
+    if (-not $downloaded) { continue }
 
     # Start-Process keeps tar's stderr out of PowerShell's NativeCommandError path.
     $tarRun = Start-Process -FilePath $tar -ArgumentList @('-xzf', $archive, '-C', $staging) -NoNewWindow -Wait -PassThru
@@ -130,3 +148,8 @@ Write-Host '  2. copy them into <set>/skills/<name>/ (SKILL.md plus its referenc
 Write-Host '  3. add SOURCE.md next to the skill: repository, path, commit, date, license'
 Write-Host '  4. drop any AGENTS.md inside a skill folder: DSH loads it as directory instructions'
 Write-Host '  5. _vendor/ is not committed'
+Write-Host ''
+Write-Host 'shared/skills is the exception: its whole set is replaced by one command, which also'
+Write-Host 'writes every SOURCE.md and SOURCES.json from what landed on disk:'
+Write-Host '  .\scripts\fetch-sources.ps1 -Source mattpocock -Ref <tag> -Update'
+Write-Host '  .\scripts\vendor-mattpocock.ps1 -Source _vendor\mattpocock -TreeJson <tree.json>'

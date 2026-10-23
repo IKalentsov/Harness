@@ -12,6 +12,7 @@
 | Set up a .NET project harness | `backend/README.md`, `backend/principles/*` |
 | Set up a React project harness | `frontend/README.md`, `frontend/principles/*` |
 | Add or fix a skill | `shared/README.md`, `sources.md` of the section |
+| Refresh the vendored Matt Pocock set | `shared/README.md`, `scripts/fetch-sources.ps1`, `scripts/vendor-mattpocock.ps1` |
 | Make the agent reach for its skills | `shared/README.md` §"Who can invoke what", `shared/principles/skills.md` |
 | Trace where a vendored skill came from | `backend/sources.md`, `frontend/sources.md`, `SOURCE.md` next to the skill |
 | Look up a DSH plugin | `PLUGINS.md` |
@@ -29,6 +30,13 @@
 - **Official skills are vendored, not rewritten.** Copy them as they are and record the
   source and date in `SOURCE.md`. Adapting the text is allowed only as an explicit deviation
   block with a reason and a date.
+- **The pin is a release, and refreshing is a script, not an edit.** `shared/skills` follows a
+  release tag of `mattpocock/skills`, not the head of `main`. Refreshing means
+  `scripts/fetch-sources.ps1 -Source mattpocock -Ref <tag>` into `_vendor/`, then
+  `scripts/vendor-mattpocock.ps1 -Source _vendor/mattpocock -TreeJson <tree.json>`, which checks
+  every file against the git tree of that commit before copying and rewrites all `SOURCE.md`
+  records and `SOURCES.json` from what landed on disk. The refresh is then recorded in
+  `MIGRATION.md`: what was taken, what was dropped, and what was deliberately not taken.
 - **Skills are not nested.** DSH reads `<root>/<name>/SKILL.md` and nothing deeper;
   a project gets its flat layout from `scripts/install-skills.ps1`.
 - **The base is edited on purpose or not at all.** A session opened on a target project reads

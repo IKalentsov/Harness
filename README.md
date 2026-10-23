@@ -21,7 +21,7 @@ Harnes/
 ├── DEPLOY.md               # prompt to paste into a project: adopt this base there
 ├── shared/                 # true for both backend and frontend
 │   ├── principles/         # engineering principles (reference)
-│   ├── skills/             # 26 skills; a vendored one carries SOURCE.md next to SKILL.md
+│   ├── skills/             # 29 skills; a vendored one carries SOURCE.md next to SKILL.md
 │   └── README.md
 ├── backend/                # .NET: architecture, data, API, tests, toolchain
 │   ├── principles/         # engineering principles (reference)
@@ -38,7 +38,8 @@ Harnes/
 └── scripts/
     ├── install-skills.ps1  # lays a set from the base into <project>/.dsh/skills
     ├── verify-library.ps1  # checks frontmatter, names and links across all skills
-    └── fetch-sources.ps1   # clones official sets into _vendor/ (network required)
+    ├── fetch-sources.ps1   # pulls an official set into _vendor/ (network required)
+    └── vendor-mattpocock.ps1  # replaces shared/skills from a fetched release, writes the records
 ```
 
 ## Deploying a project harness
@@ -115,19 +116,19 @@ Two frontmatter keys decide who can reach a skill:
 | neither key | The model sees the skill in the catalog and may invoke it on its own |
 | `disable-model-invocation: true` | The skill is absent from the catalog and from the `skill` tool; a person opens it with `/name` |
 
-In `shared/skills` **14 of 26 skills are user-invoked** — the whole Matt Pocock pipeline among
+In `shared/skills` **16 of 29 skills are user-invoked** — the whole Matt Pocock pipeline among
 them. The list is in `shared/README.md`. This matters when a project expects the agent to run a
-flow by itself: an agent-first harness gets the 12 model-invoked skills of that section, and the
+flow by itself: an agent-first harness gets the 13 model-invoked skills of that section, and the
 pipeline starts when a person types the command.
 
 Across all three sections:
 
 | Section | Skills | User-invoked | Model-invoked |
 |---|---|---|---|
-| `shared/skills` | 26 | 14 | 12 |
+| `shared/skills` | 29 | 16 | 13 |
 | `backend/skills` | 8 | 0 | 8 |
 | `frontend/skills` | 16 | 4 | 12 |
-| **total** | **50** | **18** | **32** |
+| **total** | **53** | **20** | **33** |
 
 `backend/skills` hides nothing: a `-Set shared,backend` harness hands the model all 8. The 4
 user-invoked frontend skills are listed in `frontend/README.md`.
@@ -135,7 +136,9 @@ user-invoked frontend skills are listed in `frontend/README.md`.
 **Vocabulary of the source.** A vendored skill is not edited, so it speaks the vocabulary of
 the tool it was written for: "the Skill tool" is DSH's `skill` tool, `/clear` and `/compact`
 are context commands of the host, `/name` is a user-invoked skill. Read them as host concepts,
-not as literals.
+not as literals. Since the 1.3 release the skills name that tool outright — `Call the Skill tool
+with "grilling"` — because a bare `/name` in prose does not reliably make a skill load; on DSH
+the sentence is already correct, and the names it uses are this base's skill names.
 
 **The base's own `.dsh/`.** This repository runs on a hand-picked subset of its own sections
 placed in `.dsh/skills` (7 skills). It is a build, not a source — the sections stay the single
@@ -199,10 +202,14 @@ own build cannot be committed unnoticed.
   a Cyrillic string literal arrives as mojibake and the parser loses the terminator. pwsh 7 reads
   BOM-less UTF-8 correctly. The scripts keep ASCII messages anyway, so the 5.1 fallback in
   `verify-set.cmd` still works on a machine without pwsh.
-- Network: `curl.exe` works and is how official sets are fetched (`codeload` + `tar`).
-  `git clone` fails inside the sandbox on TLS (`schannel: SEC_E_NO_CREDENTIALS`) and
-  `Invoke-WebRequest` fails while receiving the response. The fetcher therefore uses `curl`
-  by default, with git available behind `-UseGit`.
+- Network: **node's `fetch` is the transport that works inside the sandbox.** Every
+  schannel-based client fails there with `schannel: SEC_E_NO_CREDENTIALS` — `curl.exe`,
+  `Invoke-WebRequest` and `System.Net.WebClient` alike — and `git clone` fails on the same check,
+  so it stays behind `-UseGit` for machines outside the sandbox. `scripts/fetch-sources.ps1`
+  therefore downloads through node and falls back to curl; `scripts/vendor-mattpocock.ps1` takes
+  an already-unpacked release, because unpacking is `tar.exe`'s job and needs no network.
+  An earlier version of this note said curl worked; it did on 2026-09-21 and stopped working
+  later, which is why the transport is now probed instead of assumed.
 - The agent edits files one at a time (`write`/`edit`) rather than through `Set-Content` or a
   write-back `-replace`: a bulk edit is irreversible and leaves no trace of what changed.
 - A skill directory never contains an `AGENTS.md`: DSH reads that file as directory

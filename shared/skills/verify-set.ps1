@@ -73,12 +73,21 @@ $rootFiles = Get-ChildItem -File $PSScriptRoot | Where-Object { $_.Extension -no
 foreach ($file in $rootFiles) { $problems += "unexpected file in set root: $($file.Name)" }
 
 if ($CheckUpstream) {
+    if ($manifest.pinnedRelease) {
+        "Pinned release: $($manifest.pinnedRelease) (commit $($manifest.commit.Substring(0,12)))."
+    }
     $api = 'https://api.github.com/repos/{0}/commits/{1}' -f $manifest.repository, $manifest.ref
     try {
         $head = (Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'dsh-verify-set' }).sha
         if ($head -ne $manifest.commit) {
             ""
-            "Upstream moved: $($manifest.commit.Substring(0,12)) -> $($head.Substring(0,12))"
+            if ($manifest.pinnedRelease) {
+                # Expected by design: the set follows the release, not the head of main.
+                "$($manifest.ref) has moved past the pinned release: $($manifest.commit.Substring(0,12)) -> $($head.Substring(0,12))"
+            }
+            else {
+                "Upstream moved: $($manifest.commit.Substring(0,12)) -> $($head.Substring(0,12))"
+            }
             "Diff: https://github.com/$($manifest.repository)/compare/$($manifest.commit)...$head"
         }
         else { "Upstream unchanged (commit $($manifest.commit.Substring(0,12)))." }

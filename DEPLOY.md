@@ -123,7 +123,8 @@ from what exists, and ask for the facts you lack:
 | `.dsh/AGENTS.md` | The project's agent instructions: rules plus project facts | — |
 | `ARCHITECTURE.md` | How the system is built: layers, dependency direction, contracts, stack | `architecture-drift-check` |
 | `WORKFLOW.md` | Build, test and run commands, and the definition of done for this project | — |
-| `CONTEXT.md` | The project's own terminology, with the words to avoid | `domain-modeling` |
+| `GLOSSARY.md` | The project's own terminology, with the words to avoid | `domain-modeling` |
+| `CODING_STANDARDS.md` | Judgement calls a check cannot make; mechanical rules become a check instead | `retro` |
 | ADRs | Decisions that are hard to reverse | `domain-modeling` |
 
 **7. Record the baseline.** Put one line in the header of `.dsh/AGENTS.md`:
