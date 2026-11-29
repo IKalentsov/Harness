@@ -86,7 +86,13 @@ For each listed skill:
 
 - copy the whole `<name>/` folder into the skills directory from step 0;
 - copy it as it is — no edits to `SKILL.md`, no frontmatter changes, no renames;
-- if a folder of that name is already there, replace it and count it as **replaced**, not added.
+- if a folder of that name is already there, **remove it first, then copy**, and count it as
+  **replaced**, not added. Copying a folder over an existing folder of the same name nests it —
+  `<name>/<name>/SKILL.md` — instead of replacing it. The catalog then shows one skill while the
+  disk holds two, and every update makes it worse.
+
+Check the result before moving on: the number of `SKILL.md` files under the skills directory must
+equal the number of skills you copied. A larger number is the nesting above, not extra content.
 
 One set, one directory. Do not also place skills in a compatibility directory of another
 harness "so it works everywhere": a second copy makes every skill appear twice, which upstream
