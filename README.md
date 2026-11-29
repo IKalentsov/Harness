@@ -82,6 +82,11 @@ Both files then survive every re-run. This is a deliberate departure from upstre
 the standards on the reviewer alone: the block has the author read them too. It is the project's
 decision, not the kit's.
 
+**Writing a rule.** One actionable line per rule; an example or a counter-example only where the
+rule is easy to over-apply. Mechanical rules — a banned API, an import shape, a file location —
+belong in the linter instead. Past roughly 1,000 lines, split the file by topic under
+`docs/standards/` and leave pointers.
+
 ## Sources
 
 - [mattpocock/skills](https://github.com/mattpocock/skills) — MIT. The engineering and
