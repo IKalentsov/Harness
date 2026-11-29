@@ -39,6 +39,8 @@ would leave this repository's files sitting in the target.
 - the Karpathy guidelines in your harness's instructions file, marked with their source and
   commit, so a later run replaces the block instead of duplicating it;
 - a pointer in that file to the project's own standards document, when the project has one;
+- `SKILLS.md` at the root: the deployed skills in two tables, auto-invoked and manual only, so the
+  project's capabilities are visible without opening a skill;
 - a report: harness, sources, tags, commits, what was added, replaced, and left alone.
 
 It does not convert your project, delete your existing configuration, or touch your git
