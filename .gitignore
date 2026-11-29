@@ -2,3 +2,8 @@
 /SPEC.md
 /techdbt.md
 /update.md
+
+# The harness deployed into this checkout. The repository ships the kit, not a deployment:
+# a clone gets the kit, and this machine gets the skills.
+/.dsh/
+/AGENTS.md
