@@ -50,7 +50,37 @@ history. Re-running it is the update.
 |---|---|
 | `README.md` | This file: the entry point |
 | `INIT.md` | The procedure a deploying agent follows |
+| `CODING_STANDARDS.md` | A hand-maintained source of coding standards. Not deployed — see below |
 | `old/` | Archive of the previous harness (53 skills, principles, templates, scripts). Not an input to any deployment |
+
+## If you want the coding standards
+
+`CODING_STANDARDS.md` here is a source file, not part of a deployment: `INIT.md` neither creates
+it in the target project nor points the instructions at it. Upstream leaves coding standards to
+the reviewer, and this kit keeps that. To have the agent follow them while it writes code as
+well, do two things in the project, by hand:
+
+1. Put the file next to `AGENTS.md`, at the repository root:
+
+```sh
+gh api repos/IKalentsov/Harness/contents/CODING_STANDARDS.md \
+  -H "Accept: application/vnd.github.raw" > CODING_STANDARDS.md
+```
+
+2. Add this block to `AGENTS.md`, below the harness block and **outside** its
+   `harness-init:begin … end` markers, so that a re-run replaces only the harness block:
+
+```markdown
+## Coding standards
+
+If this repository has `CODING_STANDARDS.md` (or `CONTRIBUTING.md`), read it before implementing
+anything that changes code and follow it. Work that changes no code — specs, research, planning,
+documentation — does not require it.
+```
+
+Both files then survive every re-run. This is a deliberate departure from upstream, which puts
+the standards on the reviewer alone: the block has the author read them too. It is the project's
+decision, not the kit's.
 
 ## Sources
 
