@@ -131,34 +131,6 @@ date: <yyyy-mm-dd>
 These guidelines are **not** installed as a skill: upstream's own skill is this same text, and a
 second copy in the catalog is duplication, not coverage.
 
-### 4b. Point the instructions at the project's standards
-
-The instructions file gets a second block, after the guidelines: it says that the project's own
-coding standards exist, where they are, and when to read them. It contains no standard itself.
-
-```markdown
-<!-- harness-init:standards:begin
-date: <yyyy-mm-dd>
--->
-## Project standards
-
-Before implementing anything that changes code, read `CODING_STANDARDS.md` at the repository
-root and follow it: it is the source of truth for how code is written here, and it is the
-standard `code-review` applies. Work that changes no code — specs, research, planning,
-documentation — does not require it.
-<!-- harness-init:standards:end -->
-```
-
-Then make sure the file the block points at exists, so the pointer is not a dead reference:
-
-- missing → create `CODING_STANDARDS.md` at the repository root: one heading, and one line
-  saying that the project's coding standards belong there. Write **no** rules of your own into
-  it — it is the person's file, and they fill it;
-- present → leave its content alone; the block in the instructions file is still added.
-
-The marker rules are the guidelines block's: a re-run replaces what is between the markers, and
-never appends a second copy.
-
 ## 5. Report
 
 Keep it short and factual:
@@ -166,8 +138,7 @@ Keep it short and factual:
 - the harness you are in, and the three facts from step 0;
 - sources: repository, release tag, commit, date, and how many skills came from it;
 - what was added, what was replaced, what was already there and left alone;
-- files created or modified, including the standards file: created or already present, and that
-  its content is the person's to write;
+- files created or modified;
 - the scratch path, and the note that keeping or deleting it is the person's decision —
   deleting it leaves the deployment working, because nothing points into it;
 - what you did not touch: `old/`, project sources, tests, documentation, git history.
@@ -184,16 +155,17 @@ setup cannot be started by a model — upstream marks both `disable-model-invoca
    download anything: it asks where issues live, which triage labels to use, and how the domain
    docs are laid out, then writes `docs/agents/*.md` and an `## Agent skills` block into the
    instructions file. The skills are already in place by then.
-3. **Write the project's coding standards** — `CODING_STANDARDS.md` at the repository root.
-   Everything the person wants the agent to follow while changing code goes there: patterns,
-   naming rules, boundaries, what is banned. The instructions file only points at it and carries
-   no rules of its own, so this is the place that grows — and it is read only when code is being
-   changed, not on every task.
-4. **`/grill-me`** — the requirements interview. Use it to settle what to build in this
+3. **`/grill-me`** — the requirements interview. Use it to settle what to build in this
    repository first.
 
+**Coding standards are not part of this deployment.** Upstream puts them on the reviewer, not on
+the author of the code: `/retro` records judgement calls in `CODING_STANDARDS.md`, `/code-review`
+applies it, and mechanical rules become a linter or a hook instead. The file appears when one of
+those writes it, which is why this procedure neither creates it nor points at it from the
+instructions file.
+
 **Updating.** Re-running this procedure is the update: skills are replaced, the guidelines block
-and the standards block are replaced between their markers, the person's own files are untouched. This is the single
+is replaced between its markers, the person's own files are untouched. This is the single
 deliberate deviation from upstream's documented flow — their installers and update channels
 (`npx skills update`, the plugin marketplaces) belong to their installer, and this procedure
 must work in any harness instead. Everything else follows upstream: their shipped set, their

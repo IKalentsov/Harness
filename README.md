@@ -39,8 +39,6 @@ rules, no instructions.
   at their latest release tag;
 - the Karpathy guidelines in your harness's instructions file, marked with their source and
   commit, so a later run replaces the block instead of duplicating it;
-- a pointer in that file to `CODING_STANDARDS.md`, and the file itself as a stub: the agent
-  reads the project's standards before changing code, and skips them for specs and planning;
 - a report: harness, sources, tags, commits, what was added, replaced, and left alone.
 
 It does not convert your project, delete your existing configuration, or touch your git
