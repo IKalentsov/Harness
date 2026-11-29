@@ -178,7 +178,9 @@ recommend that the person does it. A rule that is not in the file does not exist
 - **Never put a standards document inside a harness directory.** `.dsh/`, `.claude/`, `.cursor/`
   and the like hold configuration, are often git-ignored, and are the harness's property. Project
   rules belong in project files that are versioned: the repository root, or `docs/standards/` when
-  a `docs/` tree already exists.
+  a `docs/` tree already exists. This procedure never edits `.gitignore`; if the project already
+  ignores the document the pointer names, say so in the report — a standard nobody clones is not a
+  standard the team shares.
 - **None exists.** Do not point at a missing file. If step 4c has rules to place, create the
   document at the root — a heading and the rules, nothing else — and point at it. If there is
   nothing to place, say so in the report and skip the block: a project with no written standards is

@@ -64,7 +64,8 @@ A deployment points the instructions file at whatever standards document the pro
 document that already exists is extended, never duplicated, and rules that do not belong in the
 instructions file are moved into it rather than deleted. When a project has no such document and
 has rules to place, the deployment creates one at the repository root. Standards never live inside
-the harness directory (`.dsh/`, `.claude/`): those are configuration, and often git-ignored.
+the harness directory (`.dsh/`, `.claude/`): those are configuration, and often git-ignored. The
+procedure never edits `.gitignore`; it reports the case and leaves the choice to you.
 
 The pointer is a deliberate departure from upstream, which puts standards on the reviewer alone:
 the block has the author read them too.
