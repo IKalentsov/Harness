@@ -197,6 +197,27 @@ documentation — does not require it.
   alone; this block has the author read them too. The person should know a rule was added, not
   just that some files changed.
 
+### 4c. A bloated instructions file
+
+Upstream names this problem itself: `retro` asks whether steering instructions should be **moved**
+to coding standards or to automated checks "when the AGENTS.md file is particularly large". The
+budget makes it concrete: the project chain has 65,536 bytes, and an overflow drops whole broader
+files before the specific one is truncated — so bloat can evict rules, not merely clutter the file.
+
+When the file no longer fits on a couple of screens — roughly 150–200 lines — or the person says it
+has grown, triage every rule into one of four destinations and show the plan before moving anything:
+
+- **standards document** — how code is written: structure, naming, layering, patterns, error
+  handling, boundaries. Move verbatim; the instructions file keeps the pointer from step 4b.
+- **automated check** — a mechanical rule: a banned API, an import shape, a file location. Propose
+  the linter rule, hook or CI job; a rule a check can enforce should be a check, not prose.
+- **stays** — how agents behave, and the project's process and roles: what to read first, when to
+  ask, who does what.
+- **not a rule** — narrative, history, aspirations. Propose removing it; never remove it silently.
+
+A rule that moves keeps its wording, its order and its examples; only its home changes. Never
+delete a rule the person wrote: a move is a proposal with a diff, and the word to proceed is theirs.
+
 ## 5. Report
 
 Keep it short and factual:
@@ -206,6 +227,8 @@ Keep it short and factual:
 - what was added, what was replaced, what was already there and left alone, and where the result
   differs from the plan in step 1;
 - the standards document the pointer names, or that none was found and the pointer was skipped;
+- when the instructions file was triaged under 4c: what moved where, what was proposed as a check,
+  and what was proposed for removal but left in place;
 - files created or modified;
 - the scratch path, and the note that keeping or deleting it is the person's decision —
   deleting it leaves the deployment working, because nothing points into it;
@@ -245,6 +268,7 @@ latest release, their text unedited, their setup skill for their own configurati
 - Install the same set twice, or into two directories.
 - Rewrite, reword or reformat the person's own rules: insert a block between markers and leave
   their text as it is.
+- Delete a rule the person wrote. A move is a proposal with a diff and their word to proceed.
 - Delete a skill folder you did not install in this run.
 - Create another harness's rules file "just in case".
 - Touch project sources, tests, docs, or git history.
