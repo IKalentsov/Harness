@@ -38,6 +38,7 @@ would leave this repository's files sitting in the target.
   at their latest release tag;
 - the Karpathy guidelines in your harness's instructions file, marked with their source and
   commit, so a later run replaces the block instead of duplicating it;
+- a pointer in that file to the project's own standards document, when the project has one;
 - a report: harness, sources, tags, commits, what was added, replaced, and left alone.
 
 It does not convert your project, delete your existing configuration, or touch your git
@@ -51,34 +52,23 @@ history. Re-running it is the update.
 | `INIT.md` | The procedure a deploying agent follows |
 | `CODING_STANDARDS.md` | A hand-maintained source of coding standards. Not deployed — see below |
 
-## If you want the coding standards
+## Coding standards
 
-`CODING_STANDARDS.md` here is a source file, not part of a deployment: `INIT.md` neither creates
-it in the target project nor points the instructions at it. Upstream leaves coding standards to
-the reviewer, and this kit keeps that. To have the agent follow them while it writes code as
-well, do two things in the project, by hand:
+A deployment points the instructions file at whatever standards document the project already has —
+`CODING_STANDARDS.md`, `CONTRIBUTING.md`, anything under `docs/standards/` — and skips the pointer
+when there is none. The pointer is a deliberate departure from upstream, which puts standards on
+the reviewer alone: the block has the author read them too.
 
-1. Put the file next to `AGENTS.md`, at the repository root:
+`CODING_STANDARDS.md` in this repository is the source to copy when a project has no standards
+document of its own:
 
 ```sh
 gh api repos/IKalentsov/Harness/contents/CODING_STANDARDS.md \
   -H "Accept: application/vnd.github.raw" > CODING_STANDARDS.md
 ```
 
-2. Add this block to `AGENTS.md`, below the harness block and **outside** its
-   `harness-init:begin … end` markers, so that a re-run replaces only the harness block:
-
-```markdown
-## Coding standards
-
-If this repository has `CODING_STANDARDS.md` (or `CONTRIBUTING.md`), read it before implementing
-anything that changes code and follow it. Work that changes no code — specs, research, planning,
-documentation — does not require it.
-```
-
-Both files then survive every re-run. This is a deliberate departure from upstream, which puts
-the standards on the reviewer alone: the block has the author read them too. It is the project's
-decision, not the kit's.
+Run the deployment again and it adds the pointer; if the deployment is already done, add the block
+between the `harness-init:standards` markers yourself.
 
 **Writing a rule.** One actionable line per rule; an example or a counter-example only where the
 rule is easy to over-apply. Mechanical rules — a banned API, an import shape, a file location —

@@ -4,12 +4,14 @@ You are reading this because a person asked you to deploy their harness here. Th
 whole procedure: follow it in order, top to bottom. It is written for any agent harness — the
 name of the tool you are running in is a fact you establish, not a fact this file assumes.
 
-The harness being deployed is two things and nothing else:
+The harness being deployed is three things and nothing else:
 
 1. **Matt Pocock's engineering skills** — the set his release ships as a product, copied
    unedited from `mattpocock/skills`.
 2. **Andrej Karpathy's behavioural guidelines** — as text in the repository's own instructions
    file, from `multica-ai/andrej-karpathy-skills`.
+3. **A pointer from that file to the project's own standards document** — whichever document the
+   project already has, and nothing at all when it has none.
 
 Everything is fetched over the GitHub CLI at deployment time. Nothing is vendored here, so
 nothing here goes stale.
@@ -44,13 +46,27 @@ Two cautions that hold across harnesses:
 ## 1. Preflight, read-only
 
 - `gh auth status`. If it fails, ask the person to run `gh auth login`, then stop.
-- Look at the project: does the skills directory exist and what is in it; does the instructions
-  file exist and what is in it; where is the git root.
-- Report what you found before writing anything. Two cases need the person's word first:
-  - the harness is **already deployed** here (a skill set is present) — say that this run is an
-    update, and what will be replaced;
-  - the project already has **its own** rules or skills from another setup — say what will be
-    added, and ask before touching anything of theirs.
+- Look at the project: whether the skills directory exists and what is in it; whether the
+  instructions file exists and what is in it; where the git root is; whether the project has a
+  document stating how its work is done.
+- **Report a plan before writing anything**, as four lists, however short each one is:
+  - **add** — the skills from the shipped set that are missing, the guidelines block, and the
+    standards pointer;
+  - **replace** — skills present under a shipped name, and the guidelines or standards block when
+    one is already there between markers;
+  - **remove** — nothing, unless the person names it. A skill folder you did not install in this
+    run belongs to the person, not to you: list it with one line on what it is and ask;
+  - **keep** — everything else, including their own rules in the instructions file and any skill
+    the release does not ship.
+
+  A fresh checkout where every list but *add* is empty needs no confirmation. Otherwise wait for
+  their word: an existing project usually means a *replace*, and a predecessor harness means a
+  *remove* decision the person has to make.
+
+- When the project already has a harness, treat the run as a migration and say so in the report:
+  the previous set was larger, some of its skills do not exist upstream, and the instructions file
+  may carry rules that were drafted for the old version. Migration means *add and replace*, never
+  *delete everything first*.
 
 ## 2. Fetch the sources into a scratch directory
 
@@ -129,13 +145,48 @@ date: <yyyy-mm-dd>
 These guidelines are **not** installed as a skill: upstream's own skill is this same text, and a
 second copy in the catalog is duplication, not coverage.
 
+### 4b. Point the instructions at the project's standards
+
+The harness shape of the instructions file is the guidelines block **plus** a pointer to whatever
+document states how this project's work is done. Bring the file to that shape yourself; do not
+recommend that the person does it. A rule that is not in the file does not exist for the agent.
+
+- **Find the document.** `CODING_STANDARDS.md`, `CONTRIBUTING.md`, something under
+  `docs/standards/`, or a file the person names. It does not have to be about code: a project may
+  keep any standards document, so point at the one that exists rather than assuming the name. If
+  several exist, ask which one is the source of truth.
+- **None exists.** Do not invent one and do not point at a missing file. Say so in the report and
+  skip the block; a project with no written standards is a finding, not an error.
+- **Add the block** after the guidelines block, between markers:
+
+```markdown
+<!-- harness-init:standards:begin
+source: <path or name of the document>
+date: <yyyy-mm-dd>
+-->
+## Project standards
+
+Read `<document>` before implementing anything that changes code, and follow it: it is the source
+of truth for how work is done here. Work that changes no code — specs, research, planning,
+documentation — does not require it.
+<!-- harness-init:standards:end -->
+```
+
+- Marker rules are the guidelines block's: replace between them on a re-run, never append a
+  second copy, never touch the person's text outside them.
+- **Say what you did, and that it departs from upstream.** Upstream puts standards on the reviewer
+  alone; this block has the author read them too. The person should know a rule was added, not
+  just that some files changed.
+
 ## 5. Report
 
 Keep it short and factual:
 
 - the harness you are in, and the three facts from step 0;
 - sources: repository, release tag, commit, date, and how many skills came from it;
-- what was added, what was replaced, what was already there and left alone;
+- what was added, what was replaced, what was already there and left alone, and where the result
+  differs from the plan in step 1;
+- the standards document the pointer names, or that none was found and the pointer was skipped;
 - files created or modified;
 - the scratch path, and the note that keeping or deleting it is the person's decision —
   deleting it leaves the deployment working, because nothing points into it;
@@ -156,11 +207,11 @@ setup cannot be started by a model — upstream marks both `disable-model-invoca
 3. **`/grill-me`** — the requirements interview. Use it to settle what to build in this
    repository first.
 
-**Coding standards are not part of this deployment.** Upstream puts them on the reviewer, not on
-the author of the code: `/retro` records judgement calls in `CODING_STANDARDS.md`, `/code-review`
-applies it, and mechanical rules become a linter or a hook instead. The file appears when one of
-those writes it, which is why this procedure neither creates it nor points at it from the
-instructions file.
+**Coding standards are part of the deployment only when the project already has them.** The
+pointer in step 4b names the document that exists. When none was found, the harness still works:
+the document appears when the person writes one or when `/retro` records a judgement call, and a
+re-run then adds the pointer. Mechanical rules belong in the project's linter, not in that
+document — upstream says so, and a rule a check can enforce should be a check.
 
 **Updating.** Re-running this procedure is the update: skills are replaced, the guidelines block
 is replaced between its markers, the person's own files are untouched. This is the single
@@ -173,6 +224,9 @@ latest release, their text unedited, their setup skill for their own configurati
 
 - Edit an upstream `SKILL.md`, its frontmatter, or its file names.
 - Install the same set twice, or into two directories.
+- Rewrite, reword or reformat the person's own rules: insert a block between markers and leave
+  their text as it is.
+- Delete a skill folder you did not install in this run.
 - Create another harness's rules file "just in case".
 - Touch project sources, tests, docs, or git history.
 - Remove an existing harness, rules file, or skill set without being asked.
