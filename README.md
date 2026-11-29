@@ -7,6 +7,8 @@ version that harness's ecosystem ships today.
 The repository holds no skills. It holds the procedure — the skills are fetched from their
 upstreams at deployment time.
 
+Русская версия: [README.ru.md](README.ru.md).
+
 ## If you are a person
 
 Paste this into any agent, in the repository you want the harness in:
@@ -51,6 +53,7 @@ history. Re-running it is the update.
 | File | What it is |
 |---|---|
 | `README.md` | This file: the entry point |
+| `README.ru.md` | The same page in Russian, for people |
 | `INIT.md` | The procedure a deploying agent follows |
 | `CODING_STANDARDS.md` | A hand-maintained source of coding standards. Not deployed — see below |
 
