@@ -225,6 +225,11 @@ Go through it rule by rule and classify each one:
   several such documents, and each gets its own pointer.
 - **a mechanical rule** — a banned API, an import shape, a file location → a linter rule, hook or
   CI job, not a document.
+- **a block another skill owns** — the `## Agent skills` block that `setup-matt-pocock-skills`
+  writes, for example — is not a rule and is not yours to move. It stays in the instructions file
+  exactly where that skill left it, and its content changes only when that skill is re-run. Moving
+  it breaks its owner: the next run looks for the block in the instructions file, does not find it,
+  appends a fresh one, and the moved copy is left behind as a stale twin.
 - **how agents behave** — stays only if it belongs in the guidelines block, which is quoted
   material; do not edit upstream text to absorb it.
 - **narrative, history, aspirations** — propose deleting it.
@@ -233,6 +238,9 @@ Show the triage as a table before touching anything — the rule (short quote), 
 what changes where — then wait for the person's word. On their word, move each rule verbatim into
 its new home and replace it in the instructions file with the pointer to that document. A rule that
 moves keeps its wording, its order and its examples; only its address changes.
+
+A pointer is not a rule: it lives in the instructions file and is never moved into a standards
+document. A standards document holds standards, not lists of links.
 
 The pointer says **when** to read the document, because that is what keeps a moved rule effective:
 
