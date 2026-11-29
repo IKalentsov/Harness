@@ -1,11 +1,9 @@
 # Coding standards
 
-Read this before implementing anything that changes code; a task that changes no code — spec,
-research, planning, documentation — does not need it. `code-review` reads this file as its
-Standards axis.
+`code-review` reads this file as its Standards axis. It holds judgement calls, not a checklist.
 
-Source: https://github.com/IKalentsov/Harness. The kit does not deploy this file; its README says
-how to wire it into a project.
+Source: https://github.com/IKalentsov/Harness — the kit does not deploy this file; its README
+says how to wire it into a project.
 
 ## Rules
 
