@@ -1,0 +1,176 @@
+# INIT — deploy the harness into this repository
+
+You are reading this because a person asked you to deploy their harness here. This file is the
+whole procedure: follow it in order, top to bottom. It is written for any agent harness — the
+name of the tool you are running in is a fact you establish, not a fact this file assumes.
+
+The harness being deployed is two things and nothing else:
+
+1. **Matt Pocock's engineering skills** — the set his release ships as a product, copied
+   unedited from `mattpocock/skills`.
+2. **Andrej Karpathy's behavioural guidelines** — as text in the repository's own instructions
+   file, from `multica-ai/andrej-karpathy-skills`.
+
+Everything is fetched over the GitHub CLI at deployment time. Nothing is vendored here, so
+nothing here goes stale.
+
+---
+
+## 0. Identify your harness
+
+Name the harness you are running in — the tool whose conversation the person is typing into
+(DeepSeek Harness, Claude Code, Codex, Cursor, Copilot, Gemini CLI, ...). Then establish three
+facts about it, from its own documentation or from an installation that already works:
+
+- **the skills directory** it discovers for this project;
+- **the instructions file** it reads for this project;
+- **how a person verifies the skills catalog** in it.
+
+Write those three facts down; everything later uses them. This file intentionally contains no
+table of per-tool paths: such a table would be wrong within months, and your harness documents
+itself.
+
+If you cannot establish the skills directory or the instructions file with confidence, **stop**
+and ask the person. A guessed path produces a harness that looks installed and is invisible.
+
+Two cautions that hold across harnesses:
+
+- Install at the **project root your harness resolves** — for harnesses that walk up to `.git`,
+  that is the git root, not `backend/` or `apps/web/`. A set placed in a subdirectory is
+  equivalent to no set at all.
+- The skills directory holds skill folders **one level deep**:
+  `<skills-dir>/<name>/SKILL.md`. Deeper nesting is not discovered.
+
+## 1. Preflight, read-only
+
+- `gh auth status`. If it fails, ask the person to run `gh auth login`, then stop.
+- Look at the project: does the skills directory exist and what is in it; does the instructions
+  file exist and what is in it; where is the git root; is there an `old/` directory.
+- An `old/` directory is the archive of the previous version of this kit. Mention it once and
+  leave it alone: never read skills, rules or instructions out of it, and never install from it.
+- Report what you found before writing anything. Two cases need the person's word first:
+  - the harness is **already deployed** here (a skill set is present) — say that this run is an
+    update, and what will be replaced;
+  - the project already has **its own** rules or skills from another setup — say what will be
+    added, and ask before touching anything of theirs.
+
+## 2. Fetch the sources into a scratch directory
+
+Scratch lives in the OS temp directory, never inside the project, so nothing half-copied can be
+committed by accident.
+
+```
+scratch = <os-temp>/harness-init-<yyyyMMdd-HHmmss>
+```
+
+Take the **latest release** of the skills repository, not the head of `main`: upstream ships
+releases, `main` carries work that is not shipped yet.
+
+```
+gh release view --repo mattpocock/skills --json tagName,publishedAt -q '.tagName'
+gh repo clone mattpocock/skills <scratch>/mattpocock-skills -- --depth 1 --branch <tag>
+gh repo clone multica-ai/andrej-karpathy-skills <scratch>/karpathy-skills -- --depth 1
+```
+
+Record, for each clone: the tag (when there is one), the resolved commit
+(`git -C <clone> rev-parse --short=12 HEAD`), and today's date. They go into the report.
+
+## 3. Place the skills
+
+The set is **what upstream ships as a product**, read from the clone rather than hard-coded.
+`<scratch>/mattpocock-skills/.claude-plugin/plugin.json` lists the skill paths of the release
+(27 of them at v1.3.2). `skills/misc/` and `skills/in-progress/` are not shipped and are not
+installed.
+
+For each listed skill:
+
+- copy the whole `<name>/` folder into the skills directory from step 0;
+- copy it as it is — no edits to `SKILL.md`, no frontmatter changes, no renames;
+- if a folder of that name is already there, replace it and count it as **replaced**, not added.
+
+One set, one directory. Do not also place skills in a compatibility directory of another
+harness "so it works everywhere": a second copy makes every skill appear twice, which upstream
+explicitly warns against.
+
+## 4. Write the instructions file
+
+Exactly one: the file **this** harness reads. Never create another harness's file alongside it —
+in particular, a stray `CLAUDE.md` next to `AGENTS.md` is not harmless, because
+`setup-matt-pocock-skills` edits `CLAUDE.md` whenever it exists, in any harness, and the
+settings would land in the file nobody reads.
+
+The content is Karpathy's four sections, verbatim: the body of
+`<scratch>/karpathy-skills/skills/karpathy-guidelines/SKILL.md` with its YAML frontmatter
+removed. That file is the canonical rendering; the repository's `CLAUDE.md` and `CURSOR.md`
+carry the same text with a title and a closing line of their own, so take the skill body and
+do not add either. Keep the marker comments around the block, so a later run replaces it
+instead of appending a second copy:
+
+```markdown
+<!-- harness-init:begin
+source: multica-ai/andrej-karpathy-skills@<commit>
+date: <yyyy-mm-dd>
+-->
+...the guidelines, verbatim...
+<!-- harness-init:end -->
+```
+
+- File missing → create it: a one-line title, the block, nothing else.
+- File present, markers present → replace what is between them.
+- File present, no markers, text not there → append the block.
+- File present, the same text already there but without markers → show the person where it
+  would go and ask before editing their file.
+- Never reword, summarise or translate the guidelines. They are quoted material.
+
+These guidelines are **not** installed as a skill: upstream's own skill is this same text, and a
+second copy in the catalog is duplication, not coverage.
+
+## 5. Report
+
+Keep it short and factual:
+
+- the harness you are in, and the three facts from step 0;
+- sources: repository, release tag, commit, date, and how many skills came from it;
+- what was added, what was replaced, what was already there and left alone;
+- files created or modified;
+- the scratch path, and the note that keeping or deleting it is the person's decision —
+  deleting it leaves the deployment working, because nothing points into it;
+- what you did not touch: `old/`, project sources, tests, documentation, git history.
+
+## 6. Hand back to the person
+
+Deployment is not finished until the human steps happen, because the two skills that finish the
+setup cannot be started by a model — upstream marks both `disable-model-invocation: true`.
+
+1. **Reload the session** (restart it) so the harness re-reads its skill catalog, then confirm
+   the catalog: type `/` in the composer. Expect the deployed skills, plus whatever the harness
+   ships itself, and no duplicates.
+2. **`/setup-matt-pocock-skills`** — run once. It is not an installer and does not download
+   anything: it asks where issues live, which triage labels to use, and how the domain docs are
+   laid out, then writes `docs/agents/*.md` and an `## Agent skills` block into the instructions
+   file. The skills are already in place by then.
+3. **`/grill-me`** — the requirements interview. Use it to settle what to build in this
+   repository first.
+
+**Updating.** Re-running this procedure is the update: skills are replaced, the guidelines block
+is replaced between its markers, the person's own files are untouched. This is the single
+deliberate deviation from upstream's documented flow — their installers and update channels
+(`npx skills update`, the plugin marketplaces) belong to their installer, and this procedure
+must work in any harness instead. Everything else follows upstream: their shipped set, their
+latest release, their text unedited, their setup skill for their own configuration.
+
+## Never
+
+- Edit an upstream `SKILL.md`, its frontmatter, or its file names.
+- Install the same set twice, or into two directories.
+- Create another harness's rules file "just in case".
+- Read, copy or install anything from `old/`.
+- Touch project sources, tests, docs, or git history.
+- Remove an existing harness, rules file, or skill set without being asked.
+
+## Licence and provenance
+
+`mattpocock/skills` is MIT. `multica-ai/andrej-karpathy-skills` asserts MIT in three places but
+ships no `LICENSE` file; its four-section text is a community distillation by Forrest Chang,
+based on observations in Andrej Karpathy's post. The block's header carries the source and the
+commit, and the report repeats them, so provenance survives after the scratch directory is gone.
