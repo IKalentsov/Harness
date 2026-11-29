@@ -193,30 +193,44 @@ documentation — does not require it.
 
 - Marker rules are the guidelines block's: replace between them on a re-run, never append a
   second copy, never touch the person's text outside them.
+- **One block per document.** A project may keep code standards and other standards separately:
+  each gets its own block, and each states when its own document is read. Step 4c decides what
+  lands in which.
 - **Say what you did, and that it departs from upstream.** Upstream puts standards on the reviewer
   alone; this block has the author read them too. The person should know a rule was added, not
   just that some files changed.
 
-### 4c. A bloated instructions file
+### 4c. Nothing else in the instructions file
 
-Upstream names this problem itself: `retro` asks whether steering instructions should be **moved**
-to coding standards or to automated checks "when the AGENTS.md file is particularly large". The
-budget makes it concrete: the project chain has 65,536 bytes, and an overflow drops whole broader
-files before the specific one is truncated — so bloat can evict rules, not merely clutter the file.
+The shape is fixed and it does not depend on the length of the file: the guidelines block, then a
+pointer to each standards document the project has. Nothing else. Whatever the file carried before
+this run moves out — not trimmed, not kept "for later", not summarised into a parenthesis.
 
-When the file no longer fits on a couple of screens — roughly 150–200 lines — or the person says it
-has grown, triage every rule into one of four destinations and show the plan before moving anything:
+Go through it rule by rule and classify each one:
 
-- **standards document** — how code is written: structure, naming, layering, patterns, error
-  handling, boundaries. Move verbatim; the instructions file keeps the pointer from step 4b.
-- **automated check** — a mechanical rule: a banned API, an import shape, a file location. Propose
-  the linter rule, hook or CI job; a rule a check can enforce should be a check, not prose.
-- **stays** — how agents behave, and the project's process and roles: what to read first, when to
-  ask, who does what.
-- **not a rule** — narrative, history, aspirations. Propose removing it; never remove it silently.
+- **how code is written** — structure, naming, layering, patterns, error handling, boundaries →
+  the code standards document of step 4b.
+- **how anything else is done** — documents, reviews, commits, workflow, vocabulary, roles → the
+  project's own standards document for that subject, or one the person creates. A project can have
+  several such documents, and each gets its own pointer.
+- **a mechanical rule** — a banned API, an import shape, a file location → a linter rule, hook or
+  CI job, not a document.
+- **how agents behave** — stays only if it belongs in the guidelines block, which is quoted
+  material; do not edit upstream text to absorb it.
+- **narrative, history, aspirations** — propose deleting it.
 
-A rule that moves keeps its wording, its order and its examples; only its home changes. Never
-delete a rule the person wrote: a move is a proposal with a diff, and the word to proceed is theirs.
+Show the triage as a table before touching anything — the rule (short quote), its destination, and
+what changes where — then wait for the person's word. On their word, move each rule verbatim into
+its new home and replace it in the instructions file with the pointer to that document. A rule that
+moves keeps its wording, its order and its examples; only its address changes.
+
+The pointer says **when** to read the document, because that is what keeps a moved rule effective:
+
+- code standards → before implementing anything that changes code;
+- process and other standards → before starting any task, since they govern work, not only code.
+
+Never delete a rule the person wrote, never leave the file half-moved, and if the person wants a
+rule to stay where it is, it stays: this is a recommendation with a diff, not a mandate.
 
 ## 5. Report
 
