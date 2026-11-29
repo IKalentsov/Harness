@@ -55,20 +55,24 @@ history. Re-running it is the update.
 ## Coding standards
 
 A deployment points the instructions file at whatever standards document the project already has —
-`CODING_STANDARDS.md`, `CONTRIBUTING.md`, anything under `docs/standards/` — and skips the pointer
-when there is none. The pointer is a deliberate departure from upstream, which puts standards on
-the reviewer alone: the block has the author read them too.
+`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `STANDARDS.md`, anything under `docs/standards/`. A
+document that already exists is extended, never duplicated, and rules that do not belong in the
+instructions file are moved into it rather than deleted. When a project has no such document and
+has rules to place, the deployment creates one at the repository root. Standards never live inside
+the harness directory (`.dsh/`, `.claude/`): those are configuration, and often git-ignored.
 
-`CODING_STANDARDS.md` in this repository is the source to copy when a project has no standards
-document of its own:
+The pointer is a deliberate departure from upstream, which puts standards on the reviewer alone:
+the block has the author read them too.
+
+`CODING_STANDARDS.md` in this repository is the seed for a project that has none:
 
 ```sh
 gh api repos/IKalentsov/Harness/contents/CODING_STANDARDS.md \
   -H "Accept: application/vnd.github.raw" > CODING_STANDARDS.md
 ```
 
-Run the deployment again and it adds the pointer; if the deployment is already done, add the block
-between the `harness-init:standards` markers yourself.
+Each pointer sits between `harness-init:standards-<slug>:begin` and `…:end`, where the slug names
+its document, so several documents can be pointed at without the blocks overwriting each other.
 
 **Writing a rule.** One actionable line per rule; an example or a counter-example only where the
 rule is easy to over-apply. Mechanical rules — a banned API, an import shape, a file location —

@@ -170,16 +170,24 @@ The harness shape of the instructions file is the guidelines block **plus** a po
 document states how this project's work is done. Bring the file to that shape yourself; do not
 recommend that the person does it. A rule that is not in the file does not exist for the agent.
 
-- **Find the document.** `CODING_STANDARDS.md`, `CONTRIBUTING.md`, something under
-  `docs/standards/`, or a file the person names. It does not have to be about code: a project may
-  keep any standards document, so point at the one that exists rather than assuming the name. If
-  several exist, ask which one is the source of truth.
-- **None exists.** Do not invent one and do not point at a missing file. Say so in the report and
-  skip the block; a project with no written standards is a finding, not an error.
-- **Add the block** after the guidelines block, between markers:
+- **Find the document.** Look first where a project keeps documents: `CODING_STANDARDS.md`,
+  `CONTRIBUTING.md`, `STANDARDS.md`, `docs/standards/*`, or a file the person names. It does not
+  have to be about code. **A document that already exists is the one to use**: extend it, never
+  create a second document for the same subject. If several exist, ask which is the source of
+  truth.
+- **Never put a standards document inside a harness directory.** `.dsh/`, `.claude/`, `.cursor/`
+  and the like hold configuration, are often git-ignored, and are the harness's property. Project
+  rules belong in project files that are versioned: the repository root, or `docs/standards/` when
+  a `docs/` tree already exists.
+- **None exists.** Do not point at a missing file. If step 4c has rules to place, create the
+  document at the root — a heading and the rules, nothing else — and point at it. If there is
+  nothing to place, say so in the report and skip the block: a project with no written standards is
+  a finding, not an error.
+- **Add the block** after the guidelines block, between markers. The marker carries the id of its
+  own document, so several blocks can coexist and a re-run can tell them apart:
 
 ```markdown
-<!-- harness-init:standards:begin
+<!-- harness-init:standards-<slug>:begin
 source: <path or name of the document>
 date: <yyyy-mm-dd>
 -->
@@ -188,12 +196,14 @@ date: <yyyy-mm-dd>
 Read `<document>` before implementing anything that changes code, and follow it: it is the source
 of truth for how work is done here. Work that changes no code — specs, research, planning,
 documentation — does not require it.
-<!-- harness-init:standards:end -->
+<!-- harness-init:standards-<slug>:end -->
 ```
 
-- Marker rules are the guidelines block's: replace between them on a re-run, never append a
-  second copy, never touch the person's text outside them.
-- **One block per document.** A project may keep code standards and other standards separately:
+- `<slug>` names the document, not its position: `code`, `process`, `docs`. Two blocks never share
+  an id, and the id never changes between runs — that is what makes the replacement unambiguous.
+- Marker rules are the guidelines block's: replace between the pair with the same id on a re-run,
+  never append a second copy, never touch the person's text outside them.
+- **One block per document.** A project may keep code standards and process standards separately:
   each gets its own block, and each states when its own document is read. Step 4c decides what
   lands in which.
 - **Say what you did, and that it departs from upstream.** Upstream puts standards on the reviewer
@@ -230,7 +240,9 @@ The pointer says **when** to read the document, because that is what keeps a mov
 - process and other standards → before starting any task, since they govern work, not only code.
 
 Never delete a rule the person wrote, never leave the file half-moved, and if the person wants a
-rule to stay where it is, it stays: this is a recommendation with a diff, not a mandate.
+rule to stay where it is, it stays: this is a recommendation with a diff, not a mandate. A rule
+that fits none of the destinations gets a section in the closest document — the point of the
+triage is to keep the rule, not to find a bin for it.
 
 ## 5. Report
 
