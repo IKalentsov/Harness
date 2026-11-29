@@ -46,9 +46,10 @@ Two cautions that hold across harnesses:
 ## 1. Preflight, read-only
 
 - `gh auth status`. If it fails, ask the person to run `gh auth login`, then stop.
-- Look at the project: whether the skills directory exists and what is in it; whether the
-  instructions file exists and what is in it; where the git root is; whether the project has a
-  document stating how its work is done.
+- Look at the project: whether the skills directory exists and what is in it; which instructions
+  files the harness reads and what is in them — the root one, any nested `AGENTS.md` or
+  `CLAUDE.md`, local overlays; where the git root is; whether the project has a document stating
+  how its work is done.
 - **Report a plan before writing anything**, as four lists, however short each one is:
   - **add** — the skills from the shipped set that are missing, the guidelines block, and the
     standards pointer;
@@ -144,6 +145,24 @@ date: <yyyy-mm-dd>
 
 These guidelines are **not** installed as a skill: upstream's own skill is this same text, and a
 second copy in the catalog is duplication, not coverage.
+
+### 4a. One entry point
+
+Instructions are discovered per directory. The file at the **project root** governs the project;
+a file in a subdirectory — `.dsh/AGENTS.md`, `backend/AGENTS.md`, a `CLAUDE.md` beside either — is
+scoped to that directory and governs nothing outside it. A project whose rules sit in `.dsh/` has
+no rules in practice, because nobody works inside `.dsh`.
+
+So: the rules belong in the root file, and a second instructions file is a split brain, not a
+backup.
+
+- Find them all: root `AGENTS.md` or `CLAUDE.md`, every nested `AGENTS.md`/`CLAUDE.md` the harness
+  would read, and the `AGENTS.local.md`/`CLAUDE.local.md` overlays.
+- A nested file that carries real rules → show its content, and offer to fold those rules into the
+  root file **verbatim**. Delete the nested file only on the person's word.
+- A file whose content duplicates the root one is dead weight: report it, do not delete it.
+- A local overlay is the person's own business: leave it alone, and do not fold it into the root
+  file, because that would publish their private rules to everyone who clones.
 
 ### 4b. Point the instructions at the project's standards
 
