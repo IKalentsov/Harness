@@ -279,7 +279,8 @@ setup cannot be started by a model — upstream marks both `disable-model-invoca
 2. **`/setup-matt-pocock-skills`** — run this one first. It is not an installer and does not
    download anything: it asks where issues live, which triage labels to use, and how the domain
    docs are laid out, then writes `docs/agents/*.md` and an `## Agent skills` block into the
-   instructions file. The skills are already in place by then.
+   instructions file. The skills are already in place by then. That block belongs there: it is the
+   skill's own output, not a rule, and step 4c leaves it alone.
 3. **`/grill-me`** — the requirements interview. Use it to settle what to build in this
    repository first.
 
