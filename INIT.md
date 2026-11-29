@@ -256,10 +256,16 @@ triage is to keep the rule, not to find a bin for it.
 
 Write `SKILLS.md` at the repository root, next to the instructions file, **in Russian**: two
 tables, one per way a skill is reached, so the person can see what this project has without
-opening a single `SKILL.md`.
+opening a single `SKILL.md`. It inventories the project — every skill in it, not only the ones this
+run brought.
 
-- Read every skill in the skills directory: `name`, `description`, and whether
-  `disable-model-invocation: true` is set.
+- **Include everything, not only what this run installed.** The map covers every skill the project
+  has: the shipped set, the skills that were already there before this run, and anything else the
+  harness can reach. A skill you never touched is still part of the project and still belongs in
+  the inventory — the file describes the project, not the deployment.
+- If the harness reads more than one skills root, list each skill once, under the root that wins,
+  and say so in the header when there is more than one root.
+- Read every skill: `name`, `description`, and whether `disable-model-invocation: true` is set.
 - **Auto-invoked** table — the skills without that flag: the model may reach them on its own.
 - **Manual only** table — the skills with the flag: a person starts them with `/name`.
 - **Two columns and nothing else**: the skill name exactly as its frontmatter spells it, and one
