@@ -29,9 +29,8 @@ gh api repos/IKalentsov/Harness/contents/INIT.md -H "Accept: application/vnd.git
 ```
 
 Read `README.md` (this file) and `INIT.md` that way, one file at a time. **Do not clone this
-repository**: it carries an `old/` archive of the previous harness (about 1 MB, hundreds of
-files) that has nothing to do with a deployment. Nothing under `old/` is an input: no skills, no
-rules, no instructions.
+repository** into the project: a deployment reads two files and writes its own, while a clone
+would leave this repository's files sitting in the target.
 
 ## What a deployment produces
 
@@ -51,7 +50,6 @@ history. Re-running it is the update.
 | `README.md` | This file: the entry point |
 | `INIT.md` | The procedure a deploying agent follows |
 | `CODING_STANDARDS.md` | A hand-maintained source of coding standards. Not deployed — see below |
-| `old/` | Archive of the previous harness (53 skills, principles, templates, scripts). Not an input to any deployment |
 
 ## If you want the coding standards
 

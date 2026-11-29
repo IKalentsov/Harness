@@ -45,9 +45,7 @@ Two cautions that hold across harnesses:
 
 - `gh auth status`. If it fails, ask the person to run `gh auth login`, then stop.
 - Look at the project: does the skills directory exist and what is in it; does the instructions
-  file exist and what is in it; where is the git root; is there an `old/` directory.
-- An `old/` directory is the archive of the previous version of this kit. Mention it once and
-  leave it alone: never read skills, rules or instructions out of it, and never install from it.
+  file exist and what is in it; where is the git root.
 - Report what you found before writing anything. Two cases need the person's word first:
   - the harness is **already deployed** here (a skill set is present) — say that this run is an
     update, and what will be replaced;
@@ -141,7 +139,7 @@ Keep it short and factual:
 - files created or modified;
 - the scratch path, and the note that keeping or deleting it is the person's decision —
   deleting it leaves the deployment working, because nothing points into it;
-- what you did not touch: `old/`, project sources, tests, documentation, git history.
+- what you did not touch: project sources, tests, documentation, git history.
 
 ## 6. Hand back to the person
 
@@ -176,7 +174,6 @@ latest release, their text unedited, their setup skill for their own configurati
 - Edit an upstream `SKILL.md`, its frontmatter, or its file names.
 - Install the same set twice, or into two directories.
 - Create another harness's rules file "just in case".
-- Read, copy or install anything from `old/`.
 - Touch project sources, tests, docs, or git history.
 - Remove an existing harness, rules file, or skill set without being asked.
 
